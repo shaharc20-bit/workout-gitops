@@ -67,7 +67,7 @@ data:
               "refId": "ns"
             },
             "refresh": 1,
-            "current": {},
+            "current": {"text": "workout", "value": "workout"},
             "hide": 0,
             "sort": 1
           }
