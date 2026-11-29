@@ -1,42 +1,27 @@
-# =============================================================================
-# קובץ:  gitops/manifests/postgres-service.yaml
-# מה:    שני Services ל-postgres בקובץ אחד. ה- --- מפריד בין אובייקטים.
-#          1. postgres-headless – "headless" (בלי IP משלו). ה-StatefulSet צריך
-#             אותו כדי לתת ל-Pod כתובת קבועה: postgres-0.postgres-headless
-#          2. postgres          – כתובת רגילה שה-API מתחבר אליה (DB_HOST)
-# למה:   ל-Pods אין IP קבוע. Service הוא כתובת קבועה שתמיד מגיעה ל-Pod הנכון,
-#        לפי התווית app: postgres.
-# למלא:  2 ערכים (אותו namespace בשניהם) + 1 פורט.
-# =============================================================================
-
-# ---------------------- 1. headless (בשביל ה-StatefulSet) ----------------------
 apiVersion: v1
 kind: Service
 metadata:
-  name: postgres-headless # השם הזה מופיע ב-serviceName ב-postgres-statefulset.yaml
-  namespace: workout # הגדרה – אותו namespace כמו ב-namespace.yaml
+  name: postgres-headless 
+  namespace: workout
 spec:
-  clusterIP: None # None = headless
+  clusterIP: None 
   selector:
     app: postgres
   ports:
     - name: postgres
       port: 5432
       targetPort: postgres
----
-# ---------------------- 2. הכתובת שהאפליקציה מתחברת אליה ----------------------
+
 apiVersion: v1
 kind: Service
 metadata:
-  name: postgres # = DB_HOST ב-configmap.yaml
-  namespace: workout # הגדרה – אותו namespace כמו ב-namespace.yaml
+  name: postgres 
+  namespace: workout 
 spec:
-  type: ClusterIP # נגיש רק מתוך הקלאסטר. DB לא חושפים לאינטרנט
+  type: ClusterIP 
   selector:
-    app: postgres # שולח ל-Pods עם התווית הזו
+    app: postgres 
   ports:
     - name: postgres
-      # פורט – הפורט של ה-Service. אותו ערך כמו DB_PORT ב-configmap.yaml. למשל 5432
       port: 5432
-      # הפורט בקונטיינר – לפי השם שהוגדר ב-StatefulSet (= 5432)
       targetPort: postgres
