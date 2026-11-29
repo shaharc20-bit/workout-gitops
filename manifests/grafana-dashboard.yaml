@@ -1,33 +1,12 @@
-# =============================================================================
-# קובץ:  gitops/manifests/grafana-dashboard.yaml
-# מה:    הדשבורד של Grafana למעקב וניטור, בתוך ConfigMap.
-#        מה יש בו:
-#          מצב כללי – Pods תקינים, בקשות לשנייה, אחוז שגיאות, התראות פעילות
-#          האפליקציה – בקשות לפי נתיב וסטטוס, זמני תגובה p50/p95/p99
-#          Pods     – CPU, זיכרון והפעלות מחדש של כל Pod
-#          השרת     – CPU, זיכרון ודיסק של השרת כולו
-# איך זה מגיע ל-Grafana?  ב-install.sh הגדרנו ל-Grafana "sidecar" שמחפש בכל
-#        הקלאסטר ConfigMaps עם התווית grafana_dashboard, וטוען אותם לבד.
-#        כלומר: Argo CD פורס את הקובץ הזה -> הדשבורד מופיע ב-Grafana.
-# איפה רואים: Grafana -> Dashboards -> "MyApp – ניטור".
-#        למעלה בוחרים Namespace = ה-namespace של האפליקציה.
-# למלא:  1 ערך (namespace).
-# לשנות: הכי קל לערוך את הדשבורד בממשק של Grafana, ואז
-#        Export -> Export as JSON -> Copy, ולהדביק את ה-JSON פה במקום
-#        הקיים (עם אותה הזחה של 4 רווחים). בלי זה, השינוי יימחק
-#        בסנכרון הבא של Argo CD.
-# =============================================================================
-
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: myapp-grafana-dashboard
-  namespace: workout # הגדרה – אותו namespace כמו ב-namespace.yaml
+  namespace: workout 
   labels:
-    grafana_dashboard: "1" # התווית שה-sidecar של Grafana מחפש. לא משנים
+    grafana_dashboard: "1"
 data:
-  # השאילתות כתובות ב-PromQL. השמות app_requests_total ו-
-  # app_request_duration_seconds מגיעים מהקוד ב-app.py
+
   myapp-dashboard.json: |
     {
       "title": "MyApp – ניטור",
