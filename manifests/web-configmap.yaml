@@ -1,43 +1,22 @@
-# =============================================================================
-# קובץ:  gitops/manifests/web-configmap.yaml
-# מה:    ConfigMap עם *קבצים* (לא משתני סביבה) בשביל nginx:
-#          default.conf – הגדרות nginx: מגיש את דף ה-HTML, ומעביר כל בקשה
-#                         ל- /api/ אל ה-API (reverse proxy)
-#          index.html   – דף פשוט שמציג ומוסיף פריטים דרך ה-API
-#        web-deployment.yaml "מרכיב" (mount) את שני הקבצים לתוך הקונטיינר.
-# למה:   משתמשים ב-image הרשמי של nginx כמו שהוא, בלי לבנות image משלנו.
-#        משנים את הקבצים פה, ו-Argo CD מעדכן.
-# למלא:  3 ערכים (namespace ושני פורטים בתוך default.conf).
-# הערה:  | אחרי שם הקובץ = "בלוק טקסט". כל מה שמוזח מתחתיו הוא תוכן הקובץ.
-# =============================================================================
-
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: myapp-web-config
-  namespace: workout # הגדרה – אותו namespace כמו ב-namespace.yaml
+  namespace: workout
 data:
   default.conf: |
     server {
-        # פורט – הפורט ש-nginx מאזין עליו. אותו ערך כמו containerPort ב-web-deployment.yaml. למשל 80
         listen 80;
-
-        # בדיקת בריאות של nginx עצמו (ל-probes ב-web-deployment.yaml)
         location = /healthz {
             access_log off;
             return 200 "ok\n";
         }
-
-        # כל בקשה שמתחילה ב- /api/ עוברת ל-Service של ה-API
-        # פורט – אותו ערך כמו port ב-api-service.yaml. למשל 80
         location /api/ {
             proxy_pass http://myapp-api:80;
             proxy_set_header Host $host;
             proxy_set_header X-Real-IP $remote_addr;
             proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         }
-
-        # כל השאר – דף ה-HTML
         location / {
             root  /usr/share/nginx/html;
             index index.html;
