@@ -1,22 +1,11 @@
-# =============================================================================
-# קובץ:  gitops/manifests/web-deployment.yaml
-# מה:    Deployment של nginx – "הדלת הקדמית" של האפליקציה.
-#        מגיש את דף ה-HTML, ומעביר בקשות /api/ אל ה-API.
-# למה nginx מקדימה?  כך ה-API לא חשוף ישירות לאינטרנט, ו-/metrics של
-#        ה-API לא נגיש מבחוץ (nginx מעביר רק /api/).
-# הזרימה: Internet -> Ingress -> web-service -> nginx (כאן) -> api-service -> API
-# למלא:  7 ערכים.
-# =============================================================================
-
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: myapp-web
-  namespace: workout # הגדרה – אותו namespace כמו ב-namespace.yaml
+  namespace: workout
   labels:
     app: myapp-web
 spec:
-  # הגדרה – כמה עותקים של nginx. למשל 2
   replicas: 1
   selector:
     matchLabels:
@@ -28,18 +17,10 @@ spec:
     spec:
       containers:
         - name: nginx
-          # גרסה – גרסת nginx, למשל 1.30
-          # הגרסאות: hub.docker.com/_/nginx
           image: nginx:1.30
           ports:
             - name: http
-              # פורט – אותו ערך כמו listen ב-web-configmap.yaml. למשל 80
               containerPort: 80
-
-          # מרכיבים את 2 הקבצים מה-ConfigMap לתוך הקונטיינר.
-          # subPath = מחליף קובץ אחד, ולא את כל התיקייה.
-          # שימו לב: עם subPath, שינוי ב-ConfigMap לא נכנס ל-Pod שכבר רץ.
-          # אחרי שינוי:  kubectl rollout restart deployment myapp-web -n <namespace>
           volumeMounts:
             - name: web-config
               mountPath: /etc/nginx/conf.d/default.conf
@@ -62,14 +43,12 @@ spec:
 
           resources:
             requests:
-              cpu: 50m # הגדרה – למשל 50m
-              memory: 32Mi # הגדרה – למשל 32Mi
+              cpu: 50m 
+              memory: 32Mi 
             limits:
-              cpu: 200m # הגדרה – למשל 200m
-              memory: 128Mi # הגדרה – למשל 128Mi
-
-      # ה-volume עצמו: מקור הקבצים הוא ה-ConfigMap
+              cpu: 200m 
+              memory: 128Mi 
       volumes:
         - name: web-config
           configMap:
-            name: myapp-web-config # מ-web-configmap.yaml
+            name: myapp-web-config
