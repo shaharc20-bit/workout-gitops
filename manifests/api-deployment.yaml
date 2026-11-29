@@ -1,69 +1,43 @@
-# =============================================================================
-# קובץ:  gitops/manifests/api-deployment.yaml
-# מה:    Deployment של ה-API (האפליקציה ב-Python).
-#        אומר ל-Kubernetes: איזה image להריץ, כמה עותקים, ואיך לבדוק שהם בריאים.
-# למה Deployment?  האפליקציה לא שומרת מידע בעצמה (המידע ב-DB), ולכן כל
-#        העותקים זהים ואפשר להחליף אותם בחופשיות. Kubernetes יוצר מזה
-#        ReplicaSet, וה-ReplicaSet יוצר את ה-Pods.
-# מי משנה: Jenkins! בכל build הוא מחליף את שורת ה-image לגרסה החדשה ודוחף
-#        ל-Git, ואז Argo CD פורס. את שאר הקובץ משנים ידנית.
-# למלא:  11 ערכים.
-# =============================================================================
-
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: myapp-api
-  namespace: workout # הגדרה – אותו namespace כמו ב-namespace.yaml
+  namespace: workout 
   labels:
     app: myapp-api
 spec:
-  # הגדרה – כמה עותקים (Pods) של ה-API ירוצו כל הזמן. למשל 2
   replicas: 1
 
-  # עדכון הדרגתי: מעלה Pod חדש, מחכה שיהיה מוכן, ורק אז מוריד ישן.
-  # כך אין רגע שבו האפליקציה לא זמינה.
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      maxUnavailable: 0 # אף פעם לא להוריד Pod לפני שהחדש מוכן
-      maxSurge: 1 # להוסיף Pod חדש אחד בכל פעם
+      maxUnavailable: 0 
+      maxSurge: 1 
 
-  # איך ה-Deployment מזהה את ה-Pods שלו
   selector:
     matchLabels:
       app: myapp-api
 
-  # ----------------------- התבנית של כל Pod -----------------------
   template:
     metadata:
       labels:
-        app: myapp-api # חייב להיות זהה ל-selector למעלה
+        app: myapp-api 
     spec:
       containers:
         - name: api
-          # שם משתמש/שם:גרסה – ה-image שבנית ב-Docker Hub.
-          # shaharc20 = שם המשתמש ב-Docker Hub (אותו ערך כמו ב-Jenkinsfile)
-          # workout-api     = שם ה-image (אותו ערך כמו ב-Jenkinsfile)
-          # 8      = גרסה. בפעם הראשונה: מספר ה-build הראשון ב-Jenkins (1).
-          #                    אחר כך Jenkins מעדכן לבד.
-          # חשוב: להשאיר את כל ה-image בשורה אחת – Jenkins מחפש ומחליף אותה.
           image: shaharc20/workout-api:16
           imagePullPolicy: IfNotPresent
 
           ports:
-            - name: http # שם לפורט. ה-Service, ה-probes וה-ServiceMonitor מפנים לשם הזה
-              # פורט – אותו ערך כמו APP_PORT ב-configmap.yaml וב-Dockerfile. למשל 5000
+            - name: http 
               containerPort: 5000
 
-          # כל המשתנים מה-ConfigMap ומה-Secret נכנסים כמשתני סביבה
           envFrom:
             - configMapRef:
-                name: myapp-config # הגדרות: APP_PORT, DB_HOST, DB_PORT, DB_NAME
+                name: myapp-config 
             - secretRef:
-                name: myapp-secret # סודות: DB_USER, DB_PASSWORD
+                name: myapp-secret 
 
-          # livenessProbe – "האם התהליך חי?" אם נכשל 3 פעמים, Kubernetes מפעיל מחדש
           livenessProbe:
             httpGet:
               path: /health
@@ -72,8 +46,6 @@ spec:
             periodSeconds: 10
             failureThreshold: 3
 
-          # readinessProbe – "האם מוכן לקבל תעבורה?" (כולל חיבור ל-DB)
-          # אם נכשל, ה-Service מפסיק לשלוח אליו בקשות, אבל לא מפעיל מחדש
           readinessProbe:
             httpGet:
               path: /ready
@@ -81,19 +53,14 @@ spec:
             initialDelaySeconds: 5
             periodSeconds: 5
 
-          # משאבים:
-          #   requests = כמה Kubernetes *שומר* בשביל ה-Pod (לפי זה הוא בוחר שרת)
-          #   limits   = המקסימום. עבר את הזיכרון -> נהרג (OOMKilled)
-          # יחידות: CPU במילי-ליבות (100m = עשירית ליבה), זיכרון ב-Mi / Gi
           resources:
             requests:
-              cpu: 100m # הגדרה – למשל 100m
-              memory: 128Mi # הגדרה – למשל 128Mi
+              cpu: 100m 
+              memory: 128Mi 
             limits:
-              cpu: 500m # הגדרה – למשל 500m
-              memory: 256Mi # הגדרה – למשל 256Mi
+              cpu: 500m 
+              memory: 256Mi 
 
-          # אבטחה: הקונטיינר לא רץ כ-root ולא יכול לקבל הרשאות נוספות
           securityContext:
             runAsNonRoot: true
             allowPrivilegeEscalation: false
