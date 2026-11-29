@@ -48,7 +48,7 @@ spec:
           # 8      = גרסה. בפעם הראשונה: מספר ה-build הראשון ב-Jenkins (1).
           #                    אחר כך Jenkins מעדכן לבד.
           # חשוב: להשאיר את כל ה-image בשורה אחת – Jenkins מחפש ומחליף אותה.
-          image: shaharc20/workout-api:11
+          image: shaharc20/workout-api:12
           imagePullPolicy: IfNotPresent
 
           ports:
