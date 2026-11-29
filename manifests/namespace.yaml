@@ -1,20 +1,4 @@
-# =============================================================================
-# קובץ:  gitops/manifests/namespace.yaml
-# מה:    Namespace = "תיקייה" בתוך הקלאסטר. כל קובצי האפליקציה נכנסים אליה.
-# למה:   מפריד את האפליקציה שלך מדברים אחרים בקלאסטר (monitoring, argocd...).
-#        אפשר למחוק את כל האפליקציה בבת אחת:  kubectl delete namespace <שם>
-# למלא:  1 ערך.
-#
-# 4 השדות שיש כמעט בכל קובץ Kubernetes:
-#   apiVersion – גרסת ה-API שהסוג הזה שייך אליו
-#   kind       – סוג האובייקט
-#   metadata   – פרטי זיהוי: שם, namespace, תוויות
-#   spec       – מה אתה רוצה שיקרה (ל-Namespace אין spec)
-# =============================================================================
-
 apiVersion: v1
 kind: Namespace
 metadata:
-  # הגדרה – שם ה-namespace. אותיות קטנות ומקפים. למשל myapp
-  # אותו שם בדיוק בשדה namespace בכל שאר הקבצים, וב-argocd/application.yaml
   name: workout
