@@ -1,24 +1,12 @@
-# =============================================================================
-# קובץ:  gitops/manifests/prometheusrule.yaml
-# מה:    PrometheusRule = התראות (alerts). כל התראה היא שאילתה ב-PromQL,
-#        ואם התנאי נכון במשך הזמן שב-for, ההתראה "נדלקת".
-# איפה רואים: Prometheus -> Alerts,  או Grafana -> Alerting
-# למה:   לא יושבים מול דשבורד כל היום. התראה אומרת לך שמשהו לא בסדר.
-#        (שליחה למייל/Slack מגדירים ב-Alertmanager – שלב הבא אחרי המעבדה.)
-# למלא:  2 ערכים (namespace פעמיים). הספים (0.05, 0.5 וכו') הם הגדרות –
-#        אפשר לשנות לפי מה שמתאים לך.
-# =============================================================================
-
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   name: myapp-alerts
-  namespace: workout # הגדרה – אותו namespace כמו ב-namespace.yaml
+  namespace: workout
 spec:
   groups:
     - name: myapp
       rules:
-        # 1. ה-API לא עונה בכלל: אין אף Pod תקין ש-Prometheus מצליח לאסוף ממנו
         - alert: MyAppApiDown
           expr: absent(up{service="myapp-api"} == 1)
           for: 2m
@@ -28,7 +16,6 @@ spec:
             summary: "ה-API לא זמין"
             description: "Prometheus לא מצליח להגיע לאף Pod של myapp-api כבר 2 דקות."
 
-        # 2. יותר מ-5% מהבקשות נכשלות עם שגיאת שרת (5xx)
         - alert: MyAppHighErrorRate
           expr: |
             sum(rate(app_requests_total{status=~"5.."}[5m]))
@@ -40,7 +27,6 @@ spec:
             summary: "הרבה שגיאות ב-API"
             description: "יותר מ-5% מהבקשות ב-5 הדקות האחרונות החזירו שגיאת 5xx."
 
-        # 3. 5% מהבקשות האיטיות ביותר לוקחות יותר מחצי שנייה
         - alert: MyAppSlowResponses
           expr: |
             histogram_quantile(0.95,
@@ -52,7 +38,6 @@ spec:
             summary: "ה-API איטי"
             description: "זמן התגובה של 95% מהבקשות (p95) גבוה מ-0.5 שניות."
 
-        # 4. Pod נופל ועולה שוב ושוב (CrashLoopBackOff)
         - alert: MyAppPodRestarting
           expr: increase(kube_pod_container_status_restarts_total{namespace="workout"}[15m]) > 2
           for: 1m
