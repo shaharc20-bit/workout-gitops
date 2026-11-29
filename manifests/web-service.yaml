@@ -1,24 +1,15 @@
-# =============================================================================
-# קובץ:  gitops/manifests/web-service.yaml
-# מה:    Service = כתובת קבועה ל-Pods של nginx.
-# למה:   ה-Ingress שולח את התעבורה מהאינטרנט ל-Service הזה, והוא מחלק
-#        אותה בין ה-Pods של nginx.
-# למלא:  2 ערכים.
-# =============================================================================
-
 apiVersion: v1
 kind: Service
 metadata:
-  name: myapp-web # ה-Ingress מפנה לשם הזה
-  namespace: workout # הגדרה – אותו namespace כמו ב-namespace.yaml
+  name: myapp-web 
+  namespace: workout 
   labels:
     app: myapp-web
 spec:
   type: ClusterIP
   selector:
-    app: myapp-web # שולח ל-Pods עם התווית הזו (מ-web-deployment.yaml)
+    app: myapp-web 
   ports:
     - name: http
-      # פורט – הפורט של ה-Service. אותו ערך כמו port ב-ingress.yaml. למשל 80
       port: 80
-      targetPort: http # הפורט בקונטיינר, לפי השם ב-web-deployment.yaml
+      targetPort: http 
