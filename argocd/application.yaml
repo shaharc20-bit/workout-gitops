@@ -1,0 +1,40 @@
+# =============================================================================
+# קובץ:  gitops/argocd/application.yaml
+# מה:    Application = אומר ל-Argo CD: "תסתכל על הריפו הזה, בתיקייה הזו,
+#        ותדאג שמה שרץ בקלאסטר יהיה זהה בדיוק למה שכתוב שם".
+# למה:   זה הלב של GitOps. אף אחד לא מריץ kubectl apply ידנית.
+#        Git הוא "מקור האמת", ו-Argo CD מסנכרן אליו כל הזמן.
+# איך:   מפעילים פעם אחת, מהשרת (ראו README, שלב 9):
+#          kubectl apply -f argocd/application.yaml
+#        מאותו רגע, כל commit לתיקייה manifests נפרס לבד.
+# למלא:  2 ערכים.
+# =============================================================================
+
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: myapp
+  namespace: argocd # ה-Application עצמו תמיד יושב ב-namespace של Argo CD
+spec:
+  project: default
+
+  # ---------- מאיפה לקחת (Git) ----------
+  source:
+    # כתובת – הכתובת המלאה של ריפו ה-GitOps, עם https://
+    # למשל https://github.com/<user>/gitops-repo.git
+    repoURL: https://github.com/shaharc20-bit/workout-gitops.git
+    targetRevision: main # הענף ש-Argo CD עוקב אחריו
+    path: manifests # התיקייה בריפו שבה נמצאים קובצי ה-YAML
+
+  # ---------- לאן לפרוס (הקלאסטר) ----------
+  destination:
+    server: https://kubernetes.default.svc # = אותו קלאסטר ש-Argo CD רץ בו
+    namespace: workout # הגדרה – אותו namespace כמו ב-namespace.yaml
+
+  # ---------- איך לסנכרן ----------
+  syncPolicy:
+    automated:
+      prune: true # קובץ שנמחק מ-Git -> האובייקט נמחק גם מהקלאסטר
+      selfHeal: true # מישהו שינה ידנית בקלאסטר? Argo CD מחזיר למה שב-Git
+    syncOptions:
+      - CreateNamespace=true # יוצר את ה-namespace אם הוא לא קיים

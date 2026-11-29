@@ -1,0 +1,29 @@
+# =============================================================================
+# קובץ:  gitops/manifests/configmap.yaml
+# מה:    ConfigMap = הגדרות *לא סודיות* של האפליקציה.
+#        כל שורה תחת data הופכת למשתנה סביבה בקונטיינר של ה-API
+#        (דרך envFrom ב-api-deployment.yaml), והקוד קורא אותה עם os.environ.
+# למה:   משנים הגדרה בלי לבנות image מחדש. אותו image רץ בכל סביבה,
+#        ורק ה-ConfigMap שונה.
+# למלא:  4 ערכים. כל ערך חייב להיות *במירכאות* (ConfigMap מקבל רק טקסט).
+# סודות: לא כאן! סיסמאות ושמות משתמש הולכים ל-Secret (ראו secrets-example).
+# =============================================================================
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: myapp-config # השם הזה מופיע ב-api-deployment.yaml וב-postgres-statefulset.yaml
+  namespace: workout # הגדרה – אותו namespace כמו ב-namespace.yaml
+data:
+  # פורט – הפורט שהאפליקציה מאזינה עליו. אותו ערך כמו ב-Dockerfile. למשל "5000"
+  APP_PORT: "5000"
+
+  # הגדרה – הכתובת של ה-DB = שם ה-Service של postgres (מ-postgres-service.yaml).
+  # בתוך הקלאסטר, שם של Service הוא כתובת DNS. לא משנים.
+  DB_HOST: "postgres"
+
+  # פורט – הפורט של ה-Service של postgres. אותו ערך כמו ב-postgres-service.yaml. למשל "5432"
+  DB_PORT: "5432"
+
+  # הגדרה – שם מסד הנתונים. למשל "appdb"
+  DB_NAME: "workout"

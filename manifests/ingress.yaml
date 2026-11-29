@@ -1,0 +1,33 @@
+# =============================================================================
+# קובץ:  gitops/manifests/ingress.yaml
+# מה:    Ingress = הכניסה מהאינטרנט לקלאסטר (HTTP/HTTPS).
+#        אומר: "בקשות שמגיעות לשרת בפורט 80 – שלח ל-Service בשם myapp-web".
+# למה:   Services מסוג ClusterIP נגישים רק מבפנים. ה-Ingress הוא הדרך
+#        המסודרת לחשוף אפליקציה החוצה, לפי דומיין ונתיב.
+# איך:   ב-k3s מותקן Traefik כ-Ingress Controller – הוא זה שמאזין על
+#        פורטים 80/443 של השרת ומבצע את מה שכתוב פה.
+# למלא:  2 ערכים.
+# =============================================================================
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: myapp
+  namespace: workout # הגדרה – אותו namespace כמו ב-namespace.yaml
+spec:
+  ingressClassName: traefik # ה-Ingress Controller שמותקן ב-k3s
+  rules:
+    # בלי שורת host – כל בקשה לשרת (גם לפי IP) תגיע לאפליקציה.
+    # אם יש לך דומיין, מוסיפים שורה כזו (ה- - עובר לשורת ה-host):
+    #   - host: myapp.example.com
+    #     http: ...
+    - http:
+        paths:
+          - path: / # כל הנתיבים
+            pathType: Prefix # Prefix = כל מה שמתחיל ב- /
+            backend:
+              service:
+                name: myapp-web # מ-web-service.yaml
+                port:
+                  # פורט – אותו ערך כמו port ב-web-service.yaml. למשל 80
+                  number: 80
