@@ -31,6 +31,10 @@ spec:
       labels:
         app: postgres # חייב להיות זהה ל-selector למעלה
     spec:
+      securityContext:
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
       containers:
         - name: postgres
           # גרסה – גרסת PostgreSQL. מספר בלבד, למשל 17
