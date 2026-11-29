@@ -12,6 +12,7 @@ spec:
       port: 5432
       targetPort: postgres
 
+---
 apiVersion: v1
 kind: Service
 metadata:

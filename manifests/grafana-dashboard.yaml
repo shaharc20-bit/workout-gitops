@@ -328,8 +328,8 @@ data:
                 "type": "prometheus",
                 "uid": "${datasource}"
               },
-              "expr": "sum by (endpoint, status) (rate(app_requests_total{namespace=\"$namespace\"}[5m]))",
-              "legendFormat": "{{endpoint}} {{status}}",
+              "expr": "sum by (exported_endpoint, status) (rate(app_requests_total{namespace=\"$namespace\"}[5m]))",
+              "legendFormat": "{{exported_endpoint}} {{status}}",
               "refId": "A"
             }
           ],
