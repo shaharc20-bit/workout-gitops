@@ -1,27 +1,13 @@
-# =============================================================================
-# קובץ:  gitops/manifests/servicemonitor.yaml
-# מה:    ServiceMonitor = אומר ל-Prometheus: "תאסוף מטריקות מה-Service
-#        הזה, מהנתיב /metrics, כל X שניות".
-# למה:   Prometheus לא יודע לבד מה לנטר. הקובץ הזה מחבר בין האפליקציה
-#        לניטור. אחרי שהוא נפרס, רואים את ה-API ב-Prometheus תחת
-#        Status -> Targets.
-# מאיפה הסוג הזה?  ServiceMonitor הוא לא חלק מ-Kubernetes עצמו. הוא נוסף
-#        כשהתקנו את kube-prometheus-stack (ב-install.sh). לכן apiVersion שונה.
-# למלא:  2 ערכים.
-# =============================================================================
-
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:
   name: myapp-api
-  namespace: workout # הגדרה – אותו namespace כמו ב-namespace.yaml
+  namespace: workout
 spec:
-  # איזה Service לנטר – לפי ה-labels של ה-Service (מ-api-service.yaml)
   selector:
     matchLabels:
       app: myapp-api
   endpoints:
-    - port: http # שם הפורט ב-api-service.yaml
-      path: /metrics # הנתיב שהאפליקציה חושפת (ב-app.py)
-      # הגדרה – כל כמה זמן לאסוף. למשל 15s
+    - port: http 
+      path: /metrics 
       interval: 30s
