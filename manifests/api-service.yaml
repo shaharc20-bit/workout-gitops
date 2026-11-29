@@ -1,27 +1,15 @@
-# =============================================================================
-# קובץ:  gitops/manifests/api-service.yaml
-# מה:    Service = כתובת קבועה ל-Pods של ה-API, עם איזון עומסים ביניהם.
-# למה:   ל-Pods יש IP שמשתנה בכל הפעלה מחדש. nginx (ה-web) מתחבר לשם
-#        myapp-api, וה-Service מעביר לאחד ה-Pods הבריאים.
-# איך זה מתחבר:  ה-Service מוצא את ה-Pods לפי selector (app: myapp-api),
-#        וה-ServiceMonitor מוצא את ה-Service לפי ה-labels שלו.
-# למלא:  2 ערכים.
-# =============================================================================
-
 apiVersion: v1
 kind: Service
 metadata:
-  name: myapp-api # השם הזה = כתובת DNS בקלאסטר. nginx מפנה אליו ב-web-configmap.yaml
-  namespace: workout # הגדרה – אותו namespace כמו ב-namespace.yaml
+  name: myapp-api 
+  namespace: workout
   labels:
-    app: myapp-api # ה-ServiceMonitor (ניטור) מוצא את ה-Service לפי התווית הזו
+    app: myapp-api 
 spec:
-  type: ClusterIP # פנימי בלבד. מבחוץ מגיעים דרך ה-Ingress וה-web
+  type: ClusterIP 
   selector:
-    app: myapp-api # שולח תעבורה ל-Pods עם התווית הזו (מ-api-deployment.yaml)
+    app: myapp-api 
   ports:
-    - name: http # ה-ServiceMonitor מפנה לשם הזה
-      # פורט – הפורט של ה-Service. למשל 80
-      # אותו ערך כמו בשורת proxy_pass ב-web-configmap.yaml
+    - name: http 
       port: 80
-      targetPort: http # הפורט בקונטיינר, לפי השם ב-api-deployment.yaml
+      targetPort: 
