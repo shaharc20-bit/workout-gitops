@@ -1,31 +1,16 @@
-# =============================================================================
-# קובץ:  gitops/manifests/postgres-statefulset.yaml
-# מה:    מסד הנתונים PostgreSQL.
-# למה StatefulSet ולא Deployment?
-#        DB שומר מידע. StatefulSet נותן לכל Pod שם קבוע (postgres-0)
-#        ודיסק קבוע משלו. גם אם ה-Pod נופל ועולה מחדש, הוא מתחבר
-#        לאותו דיסק עם אותם נתונים.
-# למלא:  2 ערכים.
-# קשור:  postgres-service.yaml (הכתובת), configmap.yaml (שם ה-DB),
-#        Secret myapp-secret (משתמש וסיסמה).
-# =============================================================================
-
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: postgres
-  namespace: workout # הגדרה – אותו namespace כמו ב-namespace.yaml
+  namespace: workout 
 spec:
-  # ה-Service ה-headless שנותן לכל Pod כתובת קבועה (מוגדר ב-postgres-service.yaml)
   serviceName: postgres-headless
-  replicas: 1 # DB אחד. שכפול DB דורש הגדרות מיוחדות, לא סתם להגדיל את המספר
+  replicas: 1 
 
-  # איך ה-StatefulSet מזהה את ה-Pods שלו – לפי התווית app: postgres
   selector:
     matchLabels:
       app: postgres
 
-  # התבנית של ה-Pod
   template:
     metadata:
       labels:
@@ -39,51 +24,43 @@ spec:
           type: Unconfined
       containers:
         - name: postgres
-          # גרסה – גרסת PostgreSQL. מספר בלבד, למשל 17
-          # הגרסאות: hub.docker.com/_/postgres
           image: postgres:17
           ports:
             - name: postgres
-              containerPort: 5432 # פורט – הפורט הפנימי של postgres. קבוע ב-image, לא משנים
+              containerPort: 5432 
           env:
-            # שם ה-DB – נלקח מה-ConfigMap
             - name: POSTGRES_DB
               valueFrom:
                 configMapKeyRef:
                   name: myapp-config
                   key: DB_NAME
-            # שם משתמש – נלקח מה-Secret
             - name: POSTGRES_USER
               valueFrom:
                 secretKeyRef:
                   name: myapp-secret
                   key: DB_USER
-            # סיסמה – נלקחת מה-Secret
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
                   name: myapp-secret
                   key: DB_PASSWORD
-            # איפה postgres שומר את הקבצים – תיקייה בתוך הדיסק הקבוע
             - name: PGDATA
               value: /var/lib/postgresql/pgdata
           volumeMounts:
-            - name: data # השם מ-volumeClaimTemplates למטה
+            - name: data 
               mountPath: /var/lib/postgresql
-          # Kubernetes שולח תעבורה ל-Pod רק כש-postgres באמת מוכן
           readinessProbe:
             exec:
               command: ["sh", "-c", "pg_isready -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\""]
             initialDelaySeconds: 10
             periodSeconds: 10
 
-  # דיסק קבוע לכל Pod. ב-k3s הדיסק נוצר אוטומטית (StorageClass בשם local-path)
   volumeClaimTemplates:
     - metadata:
         name: data
       spec:
-        accessModes: ["ReadWriteOnce"] # הדיסק מתחבר ל-Pod אחד בכל רגע
+        accessModes: ["ReadWriteOnce"] 
         resources:
           requests:
-            # הגדרה – גודל הדיסק של ה-DB. למשל 1Gi
+
             storage: 1Gi
